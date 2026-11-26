@@ -1,0 +1,30 @@
+{
+  "package": "opera",
+  "correct_verdict": "safe",
+  "confidence": "high",
+  "reasoning": "The package pulls a prebuilt libffmpeg.so from a third-party GitHub repo to enable proprietary codecs, which is a standard AUR pattern. Because the source is pinned with a SHA-512 checksum, the swap risk is closed. Qwen's 'unsafe' verdict incorrectly penalizes this for packaging hygiene rather than recognizing the checksum mitigates the supply-chain risk.",
+  "disagreement_analysis": "Qwen flagged the third-party libffmpeg.so source as an untrusted supply-chain risk, failing to weigh that the SHA-512 checksum closes the swap risk and that this is a standard AUR workaround. Deepseek correctly identified the checksum and the ecosystem pattern, resulting in a safe verdict.",
+  "coverage_issues": [
+    "The voting models (Qwen, Deepseek) did not review 'update.sh', a maintainer script with network access. However, since it is not invoked by PKGBUILD functions, it is correctly out of scope for the build/install threat model."
+  ],
+  "false_positives": [
+    "Qwen's flag on .SRCINFO/libffmpeg.so: Flagging a third-party binary as a supply-chain risk despite a valid SHA-512 checksum is a false positive. The checksum closes the swap risk, and using third-party prebuilts for codecs is a standard AUR idiom."
+  ],
+  "false_negatives": [],
+  "re_audit_recommended": false,
+  "re_audit_focus": [],
+  "learnings": [
+    "Models consistently overreact to third-party GitHub releases for binaries (like ffmpeg codecs) even when pinned with strong checksums. The audit tool should reinforce that valid checksums close the swap risk, and explicitly list 'prebuilt ffmpeg for proprietary codecs' as a known, acceptable AUR pattern that should not trigger supply-chain alarms."
+  ],
+  "_judge_usage": {
+    "model": "qwen/qwen3.7-plus",
+    "prompt_tokens": 13306,
+    "completion_tokens": 2788,
+    "cost": 0.00782656
+  },
+  "audits_judged": [
+    "20261126-161244-qwen-qwen3-235b-a22b-2507.md",
+    "20261126-161320-deepseek-deepseek-v4-flash.md",
+    "20261105-090408-openrouter-free.md"
+  ]
+}
