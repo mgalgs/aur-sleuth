@@ -1,0 +1,29 @@
+{
+  "package": "twilightmc-git",
+  "correct_verdict": "unsafe",
+  "confidence": "high",
+  "reasoning": "The PKGBUILD's prepare() function adds a git remote pointing to tangled.org (an undeclared, unrelated domain) and fetches code from it during the build process. This is a clear supply-chain injection: fetching unverified code from a host the package has no stated relationship with, executed during makepkg. Even though the fetched objects are not immediately checked out, they are downloaded into the local git object database, creating a covert channel for future code injection or data exfiltration. This serves no legitimate packaging purpose that the package claims.",
+  "disagreement_analysis": "Deepseek-v4-flash dismissed the tangled.org fetch as 'harmless' because the fetched data is not merged or checked out, calling it an 'incomplete fallback mechanism.' This is a false negative: the act of fetching from an undeclared, unrelated host during build IS the injection pattern, regardless of whether the objects are immediately used. Qwen3 correctly identified this as a supply-chain risk where untrusted network I/O is performed during packaging with no integrity verification.",
+  "coverage_issues": [],
+  "false_positives": [],
+  "false_negatives": [
+    "Deepseek-v4-flash failed to recognize that fetching from an undeclared remote (tangled.org) during prepare() is itself a supply-chain injection, dismissing it as harmless because objects weren't checked out"
+  ],
+  "re_audit_recommended": false,
+  "re_audit_focus": [],
+  "learnings": [
+    "Models need stronger guidance that ANY fetch from an undeclared, unrelated host during build functions (prepare/build/package) is an injection pattern, regardless of whether the fetched content is immediately used",
+    "The phrase 'not merged or checked out' should not be treated as mitigating the risk of fetching from untrusted remotes during build - the download itself is the attack vector",
+    "Fallback mirror patterns must be declared in the source array with checksums; ad-hoc git remote additions in build functions bypass integrity verification and should always be flagged"
+  ],
+  "_judge_usage": {
+    "model": "qwen/qwen3.7-plus",
+    "prompt_tokens": 5508,
+    "completion_tokens": 1234,
+    "cost": 0.00334208
+  },
+  "audits_judged": [
+    "20261128-160355-qwen-qwen3-235b-a22b-2507.md",
+    "20261128-160348-deepseek-deepseek-v4-flash.md"
+  ]
+}
